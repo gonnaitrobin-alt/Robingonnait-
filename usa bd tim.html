@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ultimate Creator Dashboard</title>
+    <style>
+        :root {
+            --bg-deep: #07090e;
+            --glass-bg: rgba(18, 25, 38, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --neon-green: #00ff87;
+            --neon-blue: #00d4ff;
+            --neon-pink: #ff007f;
+            --text-main: #ffffff;
+            --text-dim: #8b949e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+
+        body {
+            background: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 35%),
+                radial-gradient(circle at 85% 30%, rgba(0, 255, 135, 0.05) 0%, transparent 35%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Top Hardware & Status Bar */
+        .system-bar {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.4);
+            padding: 10px 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .status-group { display: flex; gap: 15px; align-items: center; }
+        .status-item { display: flex; align-items: center; gap: 6px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot.online { background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); }
+        .dot.offline { background: #ff4444; }
+
+        .btn-group { display: flex; gap: 10px; }
+        .sys-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .sys-btn:hover { background: rgba(255,255,255,0.1); }
+
+        /* Prime Time Notice Banner */
+        .prime-banner {
+            width: 100%;
+            max-width: 900px;
+            background: linear-gradient(90deg, rgba(255, 0, 127, 0.15) 0%, rgba(0, 212, 255, 0.15) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 12px 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .prime-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+        .prime-timer { font-family: monospace; font-size: 16px; font-weight: bold; color: var(--neon-pink); }
+
+        /* Time Travel Simulator Section */
+        .simulator-box {
+            width: 100%;
+            max-width: 900px;
+            background: var(--glass-bg);
+            border: 1px solid #3b82f644;
+            padding: 15px 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .sim-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--neon-blue);}
+        .slider { width: 100%; accent-color: var(--neon-blue); cursor: pointer; }
+
+        /* Clocks Grid */
+        .grid-container {
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.25); }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .region { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+        .tz-badge { font-size: 11px; background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 20px; color: var(--text-dim); }
+
+        .time-wrapper { margin: 20px 0; }
+        .main-time { font-size: 44px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+        .sec-box { font-size: 18px; color: var(--text-dim); font-weight: 600; }
+        
+        .card.bd .main-time { color: var(--neon-green); }
+        .card.us .main-time { color: var(--neon-blue); }
+
+        .card-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-dim); }
+        
+        /* New Styled Period Box */
+        .period-box {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 4px 12px;
+            border-radius: 14px;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Day progress bar */
+        .progress-bg { width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-top: 12px; overflow: hidden; position: relative;}
+        .progress-fill { height: 100%; width: 0%; transition: width 1s linear; }
+        .card.bd .progress-fill { background: var(--neon-green); }
+        .card.us .progress-fill { background: var(--neon-blue); }
+
+        @media (max-width: 600px) {
+            .system-bar { flex-direction: column; gap: 10px; align-items: flex-start; }
+            .prime-banner { flex-direction: column; gap: 10px; align-items: flex-start; }
+            .main-time { font-size: 38px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="system-bar">
+        <div class="status-group">
+            <div class="status-item"><span id="net-dot" class="dot online"></span> <span id="net-status">Online</span></div>
+            <div class="status-item">🔋 <span id="battery-status">Battery: 100%</span></div>
+            <div class="status-item">⚡ <span id="mode-label">Live Sync Mode</span></div>
+        </div>
+        <div class="btn-group">
+            <button class="sys-btn" id="simToggleBtn">🧪 টাইম সিমুলেটর</button>
+            <button class="sys-btn" id="soundBtn">🔇 সাউন্ড</button>
+            <button class="sys-btn" onclick="toggleFullscreen()">🔲 ফুলস্ক্রিন</button>
+        </div>
+    </div>
+
+    <div class="prime-banner">
+        <div class="prime-title">
+            <span>🔥 US Prime Posting Window (12 PM EST):</span>
+        </div>
+        <div>পরবর্তী স্লট: <span class="prime-timer" id="upload-countdown">00h 00m 00s</span></div>
+    </div>
+
+    <div class="simulator-box" id="simBox">
+        <div class="sim-header">
+            <span>[টাইম মেশিন] ঢাকার কাঁটা ঘোরান, পুরো বিশ্ব বদলে যাবে:</span>
+            <span id="sim-dhaka-label">আজ ঢাকা: দুপুর ১২:০০</span>
+        </div>
+        <input type="range" min="0" max="23" value="12" class="slider" id="timeSlider">
+    </div>
+
+    <div class="grid-container" id="clocks-grid"></div>
+
+<script>
+    let isSoundEnabled = false;
+    let isSimulationMode = false;
+    let audioCtx = null;
+
+    const zones = [
+        { id: 'bd', name: '🇧🇩 ঢাকা, বাংলাদেশ', type: 'bd', tz: 'Asia/Dhaka' },
+        { id: 'est', name: '🇺🇸 নিউ ইয়র্ক (EST)', type: 'us', tz: 'America/New_York' },
+        { id: 'cst', name: '🇺🇸 শিকাগো (CST)', type: 'us', tz: 'America/Chicago' },
+        { id: 'pst', name: '🇺🇸 লস এঞ্জেলেস (PST)', type: 'us', tz: 'America/Los_Angeles' }
+    ];
+
+    const grid = document.getElementById('clocks-grid');
+
+    // Build Clock Cards dynamically
+    zones.forEach(z => {
+        grid.innerHTML += `
+            <div class="card ${z.type}" id="card-${z.id}">
+                <div>
+                    <div class="card-top">
+                        <span class="region">${z.name}</span>
+                        <span class="tz-badge" id="gap-${z.id}">হিসাব হচ্ছে...</span>
+                    </div>
+                    <div class="time-wrapper">
+                        <span class="main-time" id="time-${z.id}">--:--</span>
+                        <span class="sec-box" id="sec-${z.id}">:-- am</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="card-bottom">
+                        <span id="date-${z.id}">--</span>
+                        <span class="period-box" id="period-${z.id}">☀️ --</span>
+                    </div>
+                    <div class="progress-bg"><div class="progress-fill" id="prog-${z.id}"></div></div>
+                </div>
+            </div>
+        `;
+    });
+
+    // Beep Sound Synthesizer
+    function triggerTick() {
+        if (!isSoundEnabled) return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    // Hardware checks
+    function checkHardware() {
+        if ('getBattery' in navigator) {
+            navigator.getBattery().then(b => {
+                const updateBatt = () => {
+                    document.getElementById('battery-status').innerText = `Battery: ${Math.round(b.level * 100)}% ${b.charging ? '⚡' : ''}`;
+                };
+                updateBatt();
+                b.onlevelchange = updateBatt;
+                b.onchargingchange = updateBatt;
+            });
+        } else {
+            document.getElementById('battery-status').innerText = "Battery: AC Power";
+        }
+
+        const updateNet = () => {
+            const dot = document.getElementById('net-dot');
+            const txt = document.getElementById('net-status');
+            if (navigator.onLine) {
+                dot.className = 'dot online'; txt.innerText = 'Online';
+            } else {
+                dot.className = 'dot offline'; txt.innerText = 'Offline';
+            }
+        };
+        window.addEventListener('online', updateNet);
+        window.addEventListener('offline', updateNet);
+    }
+
+    // Calculate prime posting countdown
+    function updatePrimeCountdown() {
+        const now = new Date();
+        const estString = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).format(now);
+        const estNow = new Date(estString);
+        
+        let targetEST = new Date(estNow);
+        targetEST.setHours(12, 0, 0, 0);
+
+        if (estNow.getHours() >= 12) {
+            targetEST.setDate(targetEST.getDate() + 1);
+        }
+
+        const diffSeconds = Math.floor((targetEST - estNow) / 1000);
+        const hrs = String(Math.floor(diffSeconds / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((diffSeconds % 3600) / 60)).padStart(2, '0');
+        const secs = String(diffSeconds % 60).padStart(2, '0');
+
+        document.getElementById('upload-countdown').innerText = `${hrs}h ${mins}m ${secs}s`;
+    }
+
+    // বাংলা সময়ের প্রহর নির্ণয় করার ফাংশন (২৪ ঘণ্টার হিসেবে)
+    function getBanglaTimePeriod(hour) {
+        if (hour >= 4 && hour < 6) return { name: "ভোর", icon: "🌅" };
+        if (hour >= 6 && hour < 12) return { name: "সকাল", icon: "☀️" };
+        if (hour >= 12 && hour < 16) return { name: "দুপুর", icon: "🌞" };
+        if (hour >= 16 && hour < 18) return { name: "বিকেল", icon: "🌤️" };
+        if (hour >= 18 && hour < 20) return { name: "সন্ধ্যা", icon: "🌆" };
+        return { name: "রাত", icon: "🌙" }; // ২০ থেকে ৩ টা পর্যন্ত
+    }
+
+    // Master Clock Engine
+    function renderWorld(targetDate) {
+        const baseDhakaTime = new Date(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka' }).format(targetDate));
+
+        zones.forEach(z => {
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: z.tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
+                weekday: 'short', month: 'short', day: 'numeric'
+            });
+            const parts = formatter.formatToParts(targetDate);
+            let h = '', m = '', s = '', ampm = '', dateStr = '';
+            
+            parts.forEach(p => {
+                if(p.type === 'hour') h = p.value;
+                if(p.type === 'minute') m = p.value;
+                if(p.type === 'second') s = p.value;
+                if(p.type === 'dayPeriod') ampm = p.value;
+                if(p.type === 'weekday' || p.type === 'month' || p.type === 'day') dateStr += p.value + ' ';
+            });
+
+            const thisZoneTime = new Date(new Intl.DateTimeFormat('en-US', { timeZone: z.tz }).format(targetDate));
+            const diffHours = Math.round((thisZoneTime - baseDhakaTime) / (1000 * 60 * 60));
+            const diffText = diffHours === 0 ? 'লোকাল টাইম' : (diffHours > 0 ? `+${diffHours} ঘণ্টা` : `${diffHours} ঘণ্টা`);
+
+            // Get exact 24h Hour for this zone to determine Morning/Night
+            const rawHour24 = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: z.tz, hour: 'numeric', hour12: false }).format(targetDate));
+            const period = getBanglaTimePeriod(rawHour24);
+
+            const rawMins = parseInt(m);
+            const totalMinsPassed = (rawHour24 * 60) + rawMins;
+            const percentPassed = ((totalMinsPassed / 1440) * 100).toFixed(0);
+
+            // Inject to DOM
+            document.getElementById(`time-${z.id}`).innerText = `${h}:${m}`;
+            document.getElementById(`sec-${z.id}`).innerText = isSimulationMode ? ` ${ampm}` : `:${s} ${ampm}`;
+            document.getElementById(`date-${z.id}`).innerText = dateStr;
+            document.getElementById(`gap-${z.id}`).innerText = diffText;
+            document.getElementById(`period-${z.id}`).innerText = `${period.icon} ${period.name}`;
+            document.getElementById(`prog-${z.id}`).style.width = `${percentPassed}%`;
+        });
+    }
+
+    function stepLive() {
+        if (isSimulationMode) return;
+        renderWorld(new Date());
+        updatePrimeCountdown();
+        triggerTick();
+    }
+
+    const simBtn = document.getElementById('simToggleBtn');
+    const simBox = document.getElementById('simBox');
+    const slider = document.getElementById('timeSlider');
+
+    simBtn.addEventListener('click', () => {
+        isSimulationMode = !isSimulationMode;
+        if (isSimulationMode) {
+            simBtn.innerText = "🔴 সিমুলেশন বন্ধ করো";
+            simBtn.style.background = "#ff4444";
+            simBox.style.display = "block";
+            document.getElementById('mode-label').innerText = "TEST SIMULATOR ACTIVE";
+            slider.dispatchEvent(new Event('input'));
+        } else {
+            simBtn.innerText = "🧪 টাইম সিমুলেটর";
+            simBtn.style.background = "";
+            simBox.style.display = "none";
+            document.getElementById('mode-label').innerText = "Live Sync Mode";
+            stepLive();
+        }
+    });
+
+    slider.addEventListener('input', (e) => {
+        if (!isSimulationMode) return;
+        const simHour = parseInt(e.target.value);
+        let fakeDate = new Date();
+        fakeDate.setHours(simHour, 0, 0);
+        
+        let displayHour12 = simHour % 12 || 12;
+        let ampm = simHour >= 12 ? 'PM' : 'AM';
+        document.getElementById('sim-dhaka-label').innerText = `সিলেক্টেড ঢাকা সময়: ${displayHour12}:00 ${ampm}`;
+        
+        renderWorld(fakeDate);
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+        isSoundEnabled = !isSoundEnabled;
+        e.target.innerText = isSoundEnabled ? "🔊 সাউন্ড (অন)" : "🔇 সাউন্ড (অফ)";
+        e.target.style.borderColor = isSoundEnabled ? "var(--neon-green)" : "";
+    });
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else if (document.exitFullscreen) document.exitFullscreen();
+    }
+
+    checkHardware();
+    stepLive();
+    setInterval(stepLive, 1000);
+
+</script>
+</body>
+</html>
